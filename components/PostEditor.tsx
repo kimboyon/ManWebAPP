@@ -55,7 +55,7 @@ export function PostEditor({
     <form action={action} className="space-y-5">
       <input type="hidden" name="attachments" value={uploadJson} />
       <div>
-        <label className="velora-label">Title</label>
+        <label className="velora-label">제목</label>
         <input
           name="title"
           required
@@ -66,7 +66,7 @@ export function PostEditor({
         />
       </div>
       <div>
-        <label className="velora-label">Category</label>
+        <label className="velora-label">분류</label>
         <select name="category" defaultValue={post?.category ?? categories[0]} className="velora-input">
           {categories.map((category) => (
             <option key={category}>{category}</option>
@@ -74,7 +74,7 @@ export function PostEditor({
         </select>
       </div>
       <div>
-        <label className="velora-label">Content</label>
+        <label className="velora-label">내용</label>
         <textarea
           name="content"
           required

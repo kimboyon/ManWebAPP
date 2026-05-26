@@ -23,6 +23,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ChangeEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { createClient as createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import {
   demoAnalysisResult,
@@ -78,6 +79,40 @@ type SpeechEnabledWindow = Window & {
   webkitSpeechRecognition?: SpeechRecognitionConstructor;
 };
 
+type AuthProfile = {
+  displayName: string;
+  email: string;
+  avatarUrl: string;
+};
+
+function getAuthProfile(user: User | null | undefined): AuthProfile | null {
+  if (!user) return null;
+
+  const metadata = user.user_metadata ?? {};
+  const email = user.email ?? "";
+  const displayName =
+    typeof metadata.display_name === "string" && metadata.display_name.trim()
+      ? metadata.display_name.trim()
+      : typeof metadata.full_name === "string" && metadata.full_name.trim()
+        ? metadata.full_name.trim()
+        : typeof metadata.name === "string" && metadata.name.trim()
+          ? metadata.name.trim()
+          : email.split("@")[0] || "멤버";
+  const avatarUrl =
+    typeof metadata.avatar_url === "string" && metadata.avatar_url
+      ? metadata.avatar_url
+      : typeof metadata.picture === "string" && metadata.picture
+        ? metadata.picture
+        : "";
+
+  return { displayName, email, avatarUrl };
+}
+
+function getProfileInitial(displayName: string, email: string) {
+  const source = displayName || email || "M";
+  return source.trim().slice(0, 1).toUpperCase();
+}
+
 export default function Home() {
   const [intent, setIntent] = useState<(typeof intents)[number]>("확인");
   const [relationship, setRelationship] = useState<(typeof relationships)[number]>("상사");
@@ -92,6 +127,7 @@ export default function Home() {
   const [imageDataUrl, setImageDataUrl] = useState("");
   const [imageName, setImageName] = useState("");
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [authProfile, setAuthProfile] = useState<AuthProfile | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
@@ -141,6 +177,7 @@ export default function Home() {
       if (!isMounted) return;
       const signedIn = Boolean(data.user?.id);
       setIsSignedIn(signedIn);
+      setAuthProfile(getAuthProfile(data.user));
       setAuthChecked(true);
 
       if (oauthError) {
@@ -162,6 +199,7 @@ export default function Home() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setIsSignedIn(Boolean(session?.user?.id));
+      setAuthProfile(getAuthProfile(session?.user));
       setAuthChecked(true);
     });
 
@@ -363,12 +401,13 @@ export default function Home() {
     const supabase = createBrowserSupabaseClient();
     await supabase.auth.signOut();
     setIsSignedIn(false);
+    setAuthProfile(null);
     setAuthChecked(true);
   }
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#f6f4ef] text-[#171717]">
-      <BrandHero authChecked={authChecked} isSignedIn={isSignedIn} onSignOut={handleSignOut} />
+    <main className="min-h-screen bg-[#f6f4ef] text-[#171717]">
+      <BrandHero authChecked={authChecked} authProfile={authProfile} isSignedIn={isSignedIn} onSignOut={handleSignOut} />
 
       <section id="translator" className="border-y border-black/10 bg-[#f6f4ef]">
         <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
@@ -581,16 +620,18 @@ export default function Home() {
 
 function BrandHero({
   authChecked,
+  authProfile,
   isSignedIn,
   onSignOut,
 }: {
   authChecked: boolean;
+  authProfile: AuthProfile | null;
   isSignedIn: boolean;
   onSignOut: () => void;
 }) {
   return (
-    <section className="min-h-screen bg-[#fbfaf8] text-black">
-      <header className="flex min-h-24 items-center justify-between px-5 sm:px-8 lg:px-12">
+    <>
+      <header className="sticky top-0 z-50 flex min-h-20 items-center justify-between border-b border-black/10 bg-[#fbfaf8]/92 px-5 backdrop-blur-xl sm:px-8 lg:px-12">
         <Link href="/" className="flex items-center gap-3">
           <span className="relative h-12 w-12 overflow-hidden rounded-full bg-white">
             <Image src="/emotrans-logo.jpg" alt="EMOTRANS 로고" fill sizes="48px" className="object-cover" priority />
@@ -611,18 +652,7 @@ function BrandHero({
         </nav>
         <div className="flex items-center gap-3">
           {authChecked && isSignedIn ? (
-            <>
-              <a href="#translator" className="hidden text-sm font-bold text-black/70 transition hover:text-[#7651e6] sm:inline">
-                계정
-              </a>
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="hidden text-sm font-bold text-black/70 transition hover:text-black sm:inline"
-              >
-                로그아웃
-              </button>
-            </>
+            <ProfilePopover profile={authProfile} onSignOut={onSignOut} />
           ) : (
             <Link href="/login?next=%2F%23translator" className="hidden text-sm font-bold text-black/70 transition hover:text-black sm:inline">
               로그인
@@ -639,7 +669,8 @@ function BrandHero({
         </div>
       </header>
 
-      <div className="mx-auto grid min-h-[calc(100vh-6rem)] w-full max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-12">
+      <section className="bg-[#fbfaf8] text-black">
+      <div className="mx-auto grid min-h-[calc(100vh-5rem)] w-full max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-12">
         <div>
           <p className="text-base font-black text-[#7651e6]">대화 속 숨은 의도, 감정, 불편함까지</p>
           <h1 className="mt-8 text-6xl font-black leading-[1.02] tracking-normal sm:text-7xl lg:text-8xl">
@@ -700,6 +731,66 @@ function BrandHero({
         </div>
       </div>
     </section>
+    </>
+  );
+}
+
+function ProfilePopover({ profile, onSignOut }: { profile: AuthProfile | null; onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const displayName = profile?.displayName ?? "멤버";
+  const email = profile?.email ?? "";
+  const initial = getProfileInitial(displayName, email);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-black/10 bg-white text-sm font-black text-[#7651e6] shadow-sm transition hover:border-[#7651e6]/35 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-[#7651e6]/15"
+      >
+        {profile?.avatarUrl ? (
+          <span
+            aria-label={`${displayName} 프로필`}
+            className="h-full w-full bg-cover bg-center"
+            style={{ backgroundImage: `url("${profile.avatarUrl}")` }}
+          />
+        ) : (
+          <span aria-label={`${displayName} 프로필`}>{initial}</span>
+        )}
+      </button>
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label="프로필 메뉴 닫기"
+            className="fixed inset-0 z-40 cursor-default"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            role="menu"
+            className="absolute right-0 z-50 mt-3 w-64 rounded-[8px] border border-black/10 bg-white p-2 text-black shadow-[0_18px_60px_rgba(0,0,0,0.14)]"
+          >
+            <div className="border-b border-black/10 px-3 py-3">
+              <p className="truncate text-sm font-black">{displayName}</p>
+              {email ? <p className="mt-1 truncate text-xs font-semibold text-black/45">{email}</p> : null}
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onSignOut();
+              }}
+              className="mt-2 flex h-11 w-full items-center rounded-[6px] px-3 text-left text-sm font-bold text-black/70 transition hover:bg-black hover:text-white"
+            >
+              로그아웃
+            </button>
+          </div>
+        </>
+      ) : null}
+    </div>
   );
 }
 function LandingStory() {

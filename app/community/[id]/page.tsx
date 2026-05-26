@@ -37,13 +37,13 @@ export default async function PostDetail({ params }: { params: Promise<{ id: str
     <main className="min-h-screen bg-ink px-4 py-8">
       <article className="mx-auto max-w-4xl rounded-md bg-paper p-6 shadow-velvet md:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Link href="/community" className="text-xs uppercase tracking-[0.22em] text-gold">
-            고객센터 & 커뮤니티
+          <Link href="/board" className="text-xs tracking-[0.12em] text-gold">
+            게시판
           </Link>
           {isAuthor || isAdmin ? (
             <div className="flex gap-2">
               {isAuthor ? (
-                <Link href={`/community/${id}/edit`} className="inline-flex items-center gap-2 rounded border border-ink/10 px-3 py-2 text-xs">
+                <Link href={`/board/${id}/edit`} className="inline-flex items-center gap-2 rounded border border-ink/10 px-3 py-2 text-xs">
                   <Pencil size={14} /> 수정
                 </Link>
               ) : null}

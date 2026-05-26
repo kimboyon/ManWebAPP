@@ -15,8 +15,8 @@ export default async function NewPost() {
   return (
     <main className="min-h-screen bg-ink px-4 py-8">
       <section className="mx-auto max-w-3xl rounded-md bg-paper p-6 shadow-velvet md:p-10">
-        <Link href="/community" className="text-xs uppercase tracking-[0.22em] text-gold">
-          커뮤니티로 돌아가기
+        <Link href="/board" className="text-xs tracking-[0.12em] text-gold">
+          게시판으로 돌아가기
         </Link>
         <h1 className="mt-5 text-4xl font-black text-ink">글 작성</h1>
         <p className="mt-2 text-sm text-ink/60">질문, 후기, 상담 요청을 명확하게 남겨주세요.</p>

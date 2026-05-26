@@ -22,7 +22,7 @@ export default async function AdminPage() {
   } = await supabase.auth.getUser();
 
   if (!user) redirect("/login?message=로그인이 필요합니다.");
-  if (!isAdminEmail(user.email)) redirect("/community");
+  if (!isAdminEmail(user.email)) redirect("/board");
 
   const weekStart = new Date();
   weekStart.setDate(weekStart.getDate() - 6);
@@ -61,7 +61,7 @@ export default async function AdminPage() {
     { label: "대시보드", href: "/admin", icon: Home },
     { label: "회원 관리", href: "/admin", icon: Users },
     { label: "상담 관리", href: "/admin", icon: MessageSquareText },
-    { label: "게시글 관리", href: "/community", icon: FileText },
+    { label: "게시판 관리", href: "/board", icon: FileText },
     { label: "통계", href: "/admin", icon: BarChart3 },
     { label: "설정", href: "/admin", icon: Settings }
   ];

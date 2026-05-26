@@ -19,10 +19,10 @@ export async function Nav() {
       </Link>
       <nav className="hidden items-center gap-8 text-xs font-semibold md:flex">
         <Link href="/#growth">성장</Link>
-        <Link href="/community">커뮤니티</Link>
+        <Link href="/board">게시판</Link>
         <Link href="/#mentoring">멘토링</Link>
         <Link href="/#care">상담</Link>
-        <Link href="/community">고객센터</Link>
+        <Link href="/board">고객센터</Link>
         {admin ? <Link href="/admin" className="inline-flex items-center gap-1 text-gold"><ShieldCheck size={14} /> 관리자</Link> : null}
       </nav>
       <div className="flex items-center gap-4">

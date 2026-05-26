@@ -38,7 +38,7 @@ export async function createPost(formData: FormData) {
     .select("id")
     .single();
 
-  if (error || !post) redirect(`/community/new?message=${encodeURIComponent(error?.message ?? "글 작성에 실패했습니다.")}`);
+  if (error || !post) redirect(`/board/new?message=${encodeURIComponent(error?.message ?? "글 작성에 실패했습니다.")}`);
 
   if (uploads.length) {
     await supabase.from("attachments").insert(
@@ -50,8 +50,8 @@ export async function createPost(formData: FormData) {
     );
   }
 
-  revalidatePath("/community");
-  redirect(`/community/${post.id}`);
+  revalidatePath("/board");
+  redirect(`/board/${post.id}`);
 }
 
 export async function updatePost(postId: string, formData: FormData) {
@@ -67,7 +67,7 @@ export async function updatePost(postId: string, formData: FormData) {
     .eq("id", postId)
     .eq("author_id", user.id);
 
-  if (error) redirect(`/community/${postId}/edit?message=${encodeURIComponent(error.message)}`);
+  if (error) redirect(`/board/${postId}/edit?message=${encodeURIComponent(error.message)}`);
 
   if (uploads.length) {
     await supabase.from("attachments").insert(
@@ -79,8 +79,8 @@ export async function updatePost(postId: string, formData: FormData) {
     );
   }
 
-  revalidatePath("/community");
-  redirect(`/community/${postId}`);
+  revalidatePath("/board");
+  redirect(`/board/${postId}`);
 }
 
 export async function deletePost(postId: string) {
@@ -91,8 +91,8 @@ export async function deletePost(postId: string) {
   } else {
     await supabase.from("posts").delete().eq("id", postId).eq("author_id", user.id);
   }
-  revalidatePath("/community");
-  redirect("/community");
+  revalidatePath("/board");
+  redirect("/board");
 }
 
 export async function createReply(postId: string, formData: FormData) {
@@ -107,6 +107,6 @@ export async function createReply(postId: string, formData: FormData) {
     parent_reply_id: parent || null
   });
 
-  revalidatePath(`/community/${postId}`);
-  redirect(`/community/${postId}`);
+  revalidatePath(`/board/${postId}`);
+  redirect(`/board/${postId}`);
 }

@@ -13,13 +13,13 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
   if (!user) redirect("/login?message=로그인이 필요합니다.");
   const { data: post } = await supabase.from("posts").select("*").eq("id", id).single();
   if (!post) notFound();
-  if (post.author_id !== user.id) redirect(`/community/${id}`);
+  if (post.author_id !== user.id) redirect(`/board/${id}`);
   const action = updatePost.bind(null, id);
 
   return (
     <main className="min-h-screen bg-ink px-4 py-8">
       <section className="mx-auto max-w-3xl rounded-md bg-paper p-6 shadow-velvet md:p-10">
-        <Link href={`/community/${id}`} className="text-xs uppercase tracking-[0.22em] text-gold">
+        <Link href={`/board/${id}`} className="text-xs tracking-[0.12em] text-gold">
           게시글로 돌아가기
         </Link>
         <h1 className="mt-5 text-4xl font-black text-ink">글 수정</h1>

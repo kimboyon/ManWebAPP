@@ -9,3 +9,4 @@ yarn-error.log*
 
 .vercel
 .superpowers/
+__velora_restore/
