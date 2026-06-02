@@ -45,3 +45,23 @@ export type UploadedAttachment = {
   mime_type: string;
   size: number;
 };
+
+export type RollingPaper = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RollingNoteColor = "yellow" | "pink" | "green" | "blue" | "lavender";
+
+export type RollingNote = {
+  id: string;
+  paper_id: string;
+  nickname: string;
+  message: string;
+  color: RollingNoteColor;
+  created_at: string;
+};
